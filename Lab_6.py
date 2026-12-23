@@ -3,8 +3,6 @@ import matplotlib.pyplot as plt
 from collections import Counter
 
 
-# --- ЗАДАЧА 1: Загрузка данных и общая статистика ---
-
 def load_users_data():
     try:
         users_tree = ET.parse('users.xml')
@@ -49,7 +47,6 @@ def load_workouts_data():
 
 
 def get_stats(users, workouts):
-    # Привязываем тренировки к пользователям для дальнейшего использования
     for user in users:
         user['workouts'] = [w for w in workouts if w['user_id'] == user['user_id']]
 
@@ -68,7 +65,7 @@ def get_stats(users, workouts):
     print(f"Пройдено дистанции: {total_distance:.1f} км\n")
 
 
-# --- ЗАДАЧА 2: Анализ активности и типов тренировок ---
+
 
 def analyze_user_activity(users):
     user_stats = []
@@ -85,7 +82,7 @@ def analyze_user_activity(users):
             'hours': hours
         })
 
-    # Сортируем по количеству тренировок (по убыванию)
+
     top_users = sorted(user_stats, key=lambda x: x['count'], reverse=True)[:3]
 
     print("ТОП-3 АКТИВНЫХ ПОЛЬЗОВАТЕЛЕЙ:")
@@ -138,7 +135,6 @@ def analyze_user(user, workouts):
     total_dist = sum(w['distance'] for w in user_workouts)
     avg_cals = round(total_cals / count) if count > 0 else 0
 
-    # Определяем самый частый тип тренировки
     if count > 0:
         fav_type = Counter(w['type'] for w in user_workouts).most_common(1)[0][0]
     else:
@@ -156,17 +152,15 @@ def analyze_user(user, workouts):
     print(f"Любимый тип тренировки: {fav_type}\n")
 
 
-# --- ЗАДАЧА 3: Визуализация данных ---
 
 def visualize_data(users, workouts):
-    # 1. Круговая диаграмма типов тренировок
+
     type_counts = Counter(w['type'] for w in workouts)
     plt.figure(figsize=(8, 6))
     plt.pie(type_counts.values(), labels=type_counts.keys(), autopct='%1.1f%%', startangle=90)
     plt.title('Распределение типов тренировок', fontweight='bold')
     plt.show()
 
-    # 2. Столбчатая диаграмма активности пользователей
     sorted_users_act = sorted(users, key=lambda u: len(u['workouts']), reverse=True)
     names_act = [u['name'] for u in sorted_users_act]
     counts_act = [len(u['workouts']) for u in sorted_users_act]
@@ -183,7 +177,6 @@ def visualize_data(users, workouts):
     plt.tight_layout()
     plt.show()
 
-    # 3. Столбчатая диаграмма эффективности тренировок (калории/минуту)
     type_eff = {}
     for w in workouts:
         t = w['type']
@@ -210,8 +203,7 @@ def visualize_data(users, workouts):
         plt.text(bar.get_x() + bar.get_width()/2, yval + 0.1, f"{yval:.2f}", ha='center', va='bottom', fontsize=9)
     plt.tight_layout()
     plt.show()
-
-    # 4. Сравнительная диаграмма пользователей по общим затраченным калориям
+    
     user_cals = []
     for u in users:
         total_c = sum(w['calories'] for w in u['workouts'])
@@ -223,9 +215,9 @@ def visualize_data(users, workouts):
     levels_c = [x[2] for x in user_cals]
 
     color_map = {
-        'продвинутый': '#ff3333',  # красный
-        'средний': '#ffaa33',      # оранжевый
-        'начальный': '#33aa33'     # зеленый
+        'продвинутый': '#ff3333',  
+        'средний': '#ffaa33',      
+        'начальный': '#33aa33'     
     }
     colors = [color_map.get(lvl, 'gray') for lvl in levels_c]
 
@@ -241,7 +233,7 @@ def visualize_data(users, workouts):
         yval = bar.get_height()
         plt.text(bar.get_x() + bar.get_width()/2, yval + 50, f"{yval:,}", ha='center', va='bottom', fontsize=8)
 
-    # Добавляем легенду для уровней подготовки
+
     legend_handles = [
         plt.Rectangle((0, 0), 1, 1, color='#ff3333', label='Продвинутый'),
         plt.Rectangle((0, 0), 1, 1, color='#ffaa33', label='Средний'),
@@ -252,23 +244,22 @@ def visualize_data(users, workouts):
     plt.show()
 
 
-# --- ЗАПУСК ПРОГРАММЫ ---
+
 
 if __name__ == '__main__':
     users_data = load_users_data()
     workouts_data = load_workouts_data()
 
     if users_data and workouts_data:
-        # Задача 1
+
         get_stats(users_data, workouts_data)
 
-        # Задача 2
+
         analyze_user_activity(users_data)
         analyze_workout_types(workouts_data)
 
         target_user = next((u for u in users_data if u['name'].lower() == 'борис'), None)
         analyze_user(target_user, workouts_data)
 
-        # Задача 3
         visualize_data(users_data, workouts_data)
 
